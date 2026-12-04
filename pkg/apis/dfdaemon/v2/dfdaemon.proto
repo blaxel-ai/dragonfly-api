@@ -256,6 +256,30 @@ message DeleteLocalTaskRequest {
   }];
 }
 
+// DeleteImageRequest represents request of DeleteImage.
+message DeleteImageRequest {
+  // URL is the image manifest url for deleting, the same as the url of
+  // PreheatImageRequest.
+  string url = 1 [(validate.rules).string.uri = true];
+  // Platform is the platform for deleting, such as linux/amd64, linux/arm64, etc. If it is
+  // not specified, all the platforms of the image are deleted.
+  optional string platform = 2;
+  // Remote IP represents the IP address of the client initiating the delete request.
+  optional string remote_ip = 3 [(validate.rules).string = {
+    ip: true
+    ignore_empty: true
+  }];
+}
+
+// DeleteImageResponse represents response of DeleteImage.
+message DeleteImageResponse {
+  // Deleted task ids, which are not referenced by other images in the peer.
+  repeated string deleted_task_ids = 1;
+  // Retained task ids, which are still referenced by other images or still downloading
+  // in the peer.
+  repeated string retained_task_ids = 2;
+}
+
 // ExemptTaskFromGcRequest represents request of ExemptTaskFromGc.
 message ExemptTaskFromGcRequest {
   // Task id.
@@ -943,6 +967,10 @@ service DfdaemonUpload {
   // DeleteTask deletes task from p2p network.
   rpc DeleteTask(DeleteTaskRequest) returns (google.protobuf.Empty);
 
+  // DeleteImage deletes the tasks of the image in the peer, except the tasks still
+  // referenced by other images.
+  rpc DeleteImage(DeleteImageRequest) returns (DeleteImageResponse);
+
   // SyncPieces syncs piece metadatas from remote peer.
   rpc SyncPieces(SyncPiecesRequest) returns (stream SyncPiecesResponse);
 
@@ -1020,6 +1048,10 @@ service DfdaemonDownload {
 
   // DeleteLocalTask deletes local task from peer.
   rpc DeleteLocalTask(DeleteLocalTaskRequest) returns (google.protobuf.Empty);
+
+  // DeleteImage deletes the tasks of the image in the peer, except the tasks still
+  // referenced by other images.
+  rpc DeleteImage(DeleteImageRequest) returns (DeleteImageResponse);
 
   // DeleteHost releases host in scheduler.
   rpc DeleteHost(google.protobuf.Empty) returns (google.protobuf.Empty);

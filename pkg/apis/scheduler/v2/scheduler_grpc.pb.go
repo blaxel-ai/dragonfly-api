@@ -34,6 +34,9 @@ type SchedulerClient interface {
 	StatTask(ctx context.Context, in *StatTaskRequest, opts ...grpc.CallOption) (*v2.Task, error)
 	// DeleteTask releases task in scheduler.
 	DeleteTask(ctx context.Context, in *DeleteTaskRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// ListPeers lists peers in scheduler. It only reads the scheduler, no peer is
+	// registered and no seed peer is triggered.
+	ListPeers(ctx context.Context, in *ListPeersRequest, opts ...grpc.CallOption) (*ListPeersResponse, error)
 	// AnnounceHost announces host to scheduler.
 	AnnounceHost(ctx context.Context, in *AnnounceHostRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// ListHosts lists hosts in scheduler.
@@ -116,6 +119,13 @@ type SchedulerClient interface {
 	// all peers to collect the file's download state across the network.
 	// The response includes both file information and the status on each peer.
 	StatFile(ctx context.Context, in *StatFileRequest, opts ...grpc.CallOption) (*StatFileResponse, error)
+	// StatManifestTag returns the image manifest that the tag of the image is resolved to.
+	// The image manifest is announced by the peer that resolved the tag from the registry,
+	// the scheduler does not access the registry.
+	StatManifestTag(ctx context.Context, in *StatManifestTagRequest, opts ...grpc.CallOption) (*StatManifestTagResponse, error)
+	// AnnounceManifestTag announces the image manifest that the tag of the image is resolved to,
+	// the scheduler keeps it until the ttl of the cache in the scheduler expires.
+	AnnounceManifestTag(ctx context.Context, in *AnnounceManifestTagRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
 type schedulerClient struct {
@@ -187,6 +197,15 @@ func (c *schedulerClient) StatTask(ctx context.Context, in *StatTaskRequest, opt
 func (c *schedulerClient) DeleteTask(ctx context.Context, in *DeleteTaskRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, "/scheduler.v2.Scheduler/DeleteTask", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *schedulerClient) ListPeers(ctx context.Context, in *ListPeersRequest, opts ...grpc.CallOption) (*ListPeersResponse, error) {
+	out := new(ListPeersResponse)
+	err := c.cc.Invoke(ctx, "/scheduler.v2.Scheduler/ListPeers", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -511,6 +530,24 @@ func (c *schedulerClient) StatFile(ctx context.Context, in *StatFileRequest, opt
 	return out, nil
 }
 
+func (c *schedulerClient) StatManifestTag(ctx context.Context, in *StatManifestTagRequest, opts ...grpc.CallOption) (*StatManifestTagResponse, error) {
+	out := new(StatManifestTagResponse)
+	err := c.cc.Invoke(ctx, "/scheduler.v2.Scheduler/StatManifestTag", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *schedulerClient) AnnounceManifestTag(ctx context.Context, in *AnnounceManifestTagRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, "/scheduler.v2.Scheduler/AnnounceManifestTag", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SchedulerServer is the server API for Scheduler service.
 // All implementations should embed UnimplementedSchedulerServer
 // for forward compatibility
@@ -525,6 +562,9 @@ type SchedulerServer interface {
 	StatTask(context.Context, *StatTaskRequest) (*v2.Task, error)
 	// DeleteTask releases task in scheduler.
 	DeleteTask(context.Context, *DeleteTaskRequest) (*emptypb.Empty, error)
+	// ListPeers lists peers in scheduler. It only reads the scheduler, no peer is
+	// registered and no seed peer is triggered.
+	ListPeers(context.Context, *ListPeersRequest) (*ListPeersResponse, error)
 	// AnnounceHost announces host to scheduler.
 	AnnounceHost(context.Context, *AnnounceHostRequest) (*emptypb.Empty, error)
 	// ListHosts lists hosts in scheduler.
@@ -607,6 +647,13 @@ type SchedulerServer interface {
 	// all peers to collect the file's download state across the network.
 	// The response includes both file information and the status on each peer.
 	StatFile(context.Context, *StatFileRequest) (*StatFileResponse, error)
+	// StatManifestTag returns the image manifest that the tag of the image is resolved to.
+	// The image manifest is announced by the peer that resolved the tag from the registry,
+	// the scheduler does not access the registry.
+	StatManifestTag(context.Context, *StatManifestTagRequest) (*StatManifestTagResponse, error)
+	// AnnounceManifestTag announces the image manifest that the tag of the image is resolved to,
+	// the scheduler keeps it until the ttl of the cache in the scheduler expires.
+	AnnounceManifestTag(context.Context, *AnnounceManifestTagRequest) (*emptypb.Empty, error)
 }
 
 // UnimplementedSchedulerServer should be embedded to have forward compatible implementations.
@@ -627,6 +674,9 @@ func (UnimplementedSchedulerServer) StatTask(context.Context, *StatTaskRequest) 
 }
 func (UnimplementedSchedulerServer) DeleteTask(context.Context, *DeleteTaskRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteTask not implemented")
+}
+func (UnimplementedSchedulerServer) ListPeers(context.Context, *ListPeersRequest) (*ListPeersResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListPeers not implemented")
 }
 func (UnimplementedSchedulerServer) AnnounceHost(context.Context, *AnnounceHostRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method AnnounceHost not implemented")
@@ -711,6 +761,12 @@ func (UnimplementedSchedulerServer) PreheatFile(context.Context, *PreheatFileReq
 }
 func (UnimplementedSchedulerServer) StatFile(context.Context, *StatFileRequest) (*StatFileResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method StatFile not implemented")
+}
+func (UnimplementedSchedulerServer) StatManifestTag(context.Context, *StatManifestTagRequest) (*StatManifestTagResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method StatManifestTag not implemented")
+}
+func (UnimplementedSchedulerServer) AnnounceManifestTag(context.Context, *AnnounceManifestTagRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AnnounceManifestTag not implemented")
 }
 
 // UnsafeSchedulerServer may be embedded to opt out of forward compatibility for this service.
@@ -818,6 +874,24 @@ func _Scheduler_DeleteTask_Handler(srv interface{}, ctx context.Context, dec fun
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SchedulerServer).DeleteTask(ctx, req.(*DeleteTaskRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Scheduler_ListPeers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListPeersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SchedulerServer).ListPeers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/scheduler.v2.Scheduler/ListPeers",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SchedulerServer).ListPeers(ctx, req.(*ListPeersRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1350,6 +1424,42 @@ func _Scheduler_StatFile_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Scheduler_StatManifestTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StatManifestTagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SchedulerServer).StatManifestTag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/scheduler.v2.Scheduler/StatManifestTag",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SchedulerServer).StatManifestTag(ctx, req.(*StatManifestTagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Scheduler_AnnounceManifestTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AnnounceManifestTagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SchedulerServer).AnnounceManifestTag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/scheduler.v2.Scheduler/AnnounceManifestTag",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SchedulerServer).AnnounceManifestTag(ctx, req.(*AnnounceManifestTagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Scheduler_ServiceDesc is the grpc.ServiceDesc for Scheduler service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1372,6 +1482,10 @@ var Scheduler_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteTask",
 			Handler:    _Scheduler_DeleteTask_Handler,
+		},
+		{
+			MethodName: "ListPeers",
+			Handler:    _Scheduler_ListPeers_Handler,
 		},
 		{
 			MethodName: "AnnounceHost",
@@ -1472,6 +1586,14 @@ var Scheduler_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "StatFile",
 			Handler:    _Scheduler_StatFile_Handler,
+		},
+		{
+			MethodName: "StatManifestTag",
+			Handler:    _Scheduler_StatManifestTag_Handler,
+		},
+		{
+			MethodName: "AnnounceManifestTag",
+			Handler:    _Scheduler_AnnounceManifestTag_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

@@ -269,6 +269,36 @@ pub struct DeleteTaskRequest {
     #[prost(string, tag = "2")]
     pub task_id: ::prost::alloc::string::String,
 }
+/// ListPeersRequest represents request of ListPeers.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListPeersRequest {
+    /// Task id to filter peers.
+    #[prost(string, optional, tag = "1")]
+    pub task_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Page size is the maximum number of peers to return. The scheduler may
+    /// return fewer peers than this value. If unspecified, all the peers are
+    /// returned.
+    #[prost(int32, optional, tag = "2")]
+    pub page_size: ::core::option::Option<i32>,
+    /// Page token is the next page token received from a previous ListPeers
+    /// call, provide it to retrieve the subsequent page. When paginating, all
+    /// other parameters must match the call that provided the page token.
+    #[prost(string, optional, tag = "3")]
+    pub page_token: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// ListPeersResponse represents response of ListPeers.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListPeersResponse {
+    /// Peers info.
+    #[prost(message, repeated, tag = "1")]
+    pub peers: ::prost::alloc::vec::Vec<super::super::common::v2::Peer>,
+    /// Next page token is sent as the page token to retrieve the next page. If it
+    /// is not set, there are no subsequent pages.
+    #[prost(string, optional, tag = "2")]
+    pub next_page_token: ::core::option::Option<::prost::alloc::string::String>,
+}
 /// AnnounceHostRequest represents request of AnnounceHost.
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -282,11 +312,21 @@ pub struct AnnounceHostRequest {
 }
 /// ListHostsRequest represents request of ListHosts.
 #[derive(serde::Serialize, serde::Deserialize)]
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListHostsRequest {
     /// Type to filter hosts.
     #[prost(uint32, optional, tag = "1")]
     pub r#type: ::core::option::Option<u32>,
+    /// Page size is the maximum number of hosts to return. The scheduler may
+    /// return fewer hosts than this value. If unspecified, all the hosts are
+    /// returned.
+    #[prost(int32, optional, tag = "2")]
+    pub page_size: ::core::option::Option<i32>,
+    /// Page token is the next page token received from a previous ListHosts
+    /// call, provide it to retrieve the subsequent page. When paginating, all
+    /// other parameters must match the call that provided the page token.
+    #[prost(string, optional, tag = "3")]
+    pub page_token: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// ListHostsResponse represents response of ListHosts.
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -295,6 +335,10 @@ pub struct ListHostsResponse {
     /// Hosts info.
     #[prost(message, repeated, tag = "1")]
     pub hosts: ::prost::alloc::vec::Vec<super::super::common::v2::Host>,
+    /// Next page token is sent as the page token to retrieve the next page. If it
+    /// is not set, there are no subsequent pages.
+    #[prost(string, optional, tag = "2")]
+    pub next_page_token: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// DeleteHostRequest represents request of DeleteHost.
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -1185,7 +1229,8 @@ pub struct PreheatImageRequest {
     /// Password is the password for authentication.
     #[prost(string, optional, tag = "8")]
     pub password: ::core::option::Option<::prost::alloc::string::String>,
-    /// Platform is the platform for preheating, such as linux/amd64, linux/arm64, etc.
+    /// Platform is the platform for preheating, such as linux/amd64, linux/arm64, etc. If it is
+    /// not specified, all the platforms of the image are preheated.
     #[prost(string, optional, tag = "9")]
     pub platform: ::core::option::Option<::prost::alloc::string::String>,
     /// Scope is the scope for preheating, it can be one of the following values:
@@ -1235,6 +1280,13 @@ pub struct PreheatImageRequest {
     /// insecure_skip_verify indicates whether to skip TLS verification.
     #[prost(bool, tag = "19")]
     pub insecure_skip_verify: bool,
+    /// enable_task_id_based_blob_digest indicates whether to use the blob digest for task ID calculation
+    /// when the layer url is an OCI blob url (e.g., /v2/<name>/blobs/sha256:<digest>). When enabled,
+    /// the task ID is derived from the blob digest rather than the full URL, so the same blob from
+    /// different registries shares one task ID. This enables deduplication across registries and
+    /// eliminates redundant downloads and storage.
+    #[prost(bool, tag = "20")]
+    pub enable_task_id_based_blob_digest: bool,
 }
 /// StatImageRequest represents request of StatImage.
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -1274,7 +1326,8 @@ pub struct StatImageRequest {
     /// Password is the password for authentication.
     #[prost(string, optional, tag = "8")]
     pub password: ::core::option::Option<::prost::alloc::string::String>,
-    /// Platform is the platform for preheating, such as linux/amd64, linux/arm64, etc.
+    /// Platform is the platform for stating, such as linux/amd64, linux/arm64, etc. If it is
+    /// not specified, all the platforms of the image are stated.
     #[prost(string, optional, tag = "9")]
     pub platform: ::core::option::Option<::prost::alloc::string::String>,
     /// ConcurrentLayerCount specifies the maximum number of layers to get concurrently.
@@ -1297,6 +1350,19 @@ pub struct StatImageRequest {
     /// insecure_skip_verify indicates whether to skip TLS verification.
     #[prost(bool, tag = "14")]
     pub insecure_skip_verify: bool,
+    /// Scope is the scope for stating image, it can be one of the following values:
+    ///
+    /// * all_seed_peers: stat image from all seed peers.
+    /// * all_peers: stat image from all available peers.
+    ///   If not specified, stat image from all available peers.
+    #[prost(string, tag = "15")]
+    pub scope: ::prost::alloc::string::String,
+    /// enable_task_id_based_blob_digest indicates whether to use the blob digest for task ID calculation
+    /// when the layer url is an OCI blob url (e.g., /v2/<name>/blobs/sha256:<digest>). It should be
+    /// consistent with the value used when the image was preheated, otherwise the tasks can not be
+    /// found on the peers.
+    #[prost(bool, tag = "16")]
+    pub enable_task_id_based_blob_digest: bool,
 }
 /// StatImageResponse represents response of StatImage.
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -1517,6 +1583,51 @@ pub struct File {
     #[prost(bool, optional, tag = "2")]
     pub is_finished: ::core::option::Option<bool>,
 }
+/// StatManifestTagRequest represents request of StatManifestTag.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StatManifestTagRequest {
+    /// Host id.
+    #[prost(string, tag = "1")]
+    pub host_id: ::prost::alloc::string::String,
+    /// Reference is the image reference with the tag, for example docker.io/library/nginx:latest.
+    #[prost(string, tag = "2")]
+    pub reference: ::prost::alloc::string::String,
+}
+/// StatManifestTagResponse represents response of StatManifestTag.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StatManifestTagResponse {
+    /// Digest is the digest of the image manifest that the tag is resolved to.
+    #[prost(string, tag = "1")]
+    pub digest: ::prost::alloc::string::String,
+    /// Media type is the media type of the image manifest.
+    #[prost(string, tag = "2")]
+    pub media_type: ::prost::alloc::string::String,
+    /// Content length is the size(bytes) of the image manifest.
+    #[prost(uint64, tag = "3")]
+    pub content_length: u64,
+}
+/// AnnounceManifestTagRequest represents request of AnnounceManifestTag.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AnnounceManifestTagRequest {
+    /// Host id.
+    #[prost(string, tag = "1")]
+    pub host_id: ::prost::alloc::string::String,
+    /// Reference is the image reference with the tag, for example docker.io/library/nginx:latest.
+    #[prost(string, tag = "2")]
+    pub reference: ::prost::alloc::string::String,
+    /// Digest is the digest of the image manifest that the tag is resolved to.
+    #[prost(string, tag = "3")]
+    pub digest: ::prost::alloc::string::String,
+    /// Media type is the media type of the image manifest.
+    #[prost(string, tag = "4")]
+    pub media_type: ::prost::alloc::string::String,
+    /// Content length is the size(bytes) of the image manifest.
+    #[prost(uint64, tag = "5")]
+    pub content_length: u64,
+}
 /// Generated client implementations.
 pub mod scheduler_client {
     #![allow(
@@ -1728,6 +1839,32 @@ pub mod scheduler_client {
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(GrpcMethod::new("scheduler.v2.Scheduler", "DeleteTask"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// ListPeers lists peers in scheduler. It only reads the scheduler, no peer is
+        /// registered and no seed peer is triggered.
+        pub async fn list_peers(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListPeersRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListPeersResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/scheduler.v2.Scheduler/ListPeers",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("scheduler.v2.Scheduler", "ListPeers"));
             self.inner.unary(req, path, codec).await
         }
         /// AnnounceHost announces host to scheduler.
@@ -2485,6 +2622,58 @@ pub mod scheduler_client {
                 .insert(GrpcMethod::new("scheduler.v2.Scheduler", "StatFile"));
             self.inner.unary(req, path, codec).await
         }
+        /// StatManifestTag returns the image manifest that the tag of the image is resolved to.
+        /// The image manifest is announced by the peer that resolved the tag from the registry,
+        /// the scheduler does not access the registry.
+        pub async fn stat_manifest_tag(
+            &mut self,
+            request: impl tonic::IntoRequest<super::StatManifestTagRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::StatManifestTagResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/scheduler.v2.Scheduler/StatManifestTag",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("scheduler.v2.Scheduler", "StatManifestTag"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// AnnounceManifestTag announces the image manifest that the tag of the image is resolved to,
+        /// the scheduler keeps it until the ttl of the cache in the scheduler expires.
+        pub async fn announce_manifest_tag(
+            &mut self,
+            request: impl tonic::IntoRequest<super::AnnounceManifestTagRequest>,
+        ) -> std::result::Result<tonic::Response<()>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/scheduler.v2.Scheduler/AnnounceManifestTag",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("scheduler.v2.Scheduler", "AnnounceManifestTag"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated server implementations.
@@ -2540,6 +2729,15 @@ pub mod scheduler_server {
             &self,
             request: tonic::Request<super::DeleteTaskRequest>,
         ) -> std::result::Result<tonic::Response<()>, tonic::Status>;
+        /// ListPeers lists peers in scheduler. It only reads the scheduler, no peer is
+        /// registered and no seed peer is triggered.
+        async fn list_peers(
+            &self,
+            request: tonic::Request<super::ListPeersRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListPeersResponse>,
+            tonic::Status,
+        >;
         /// AnnounceHost announces host to scheduler.
         async fn announce_host(
             &self,
@@ -2779,6 +2977,22 @@ pub mod scheduler_server {
             tonic::Response<super::StatFileResponse>,
             tonic::Status,
         >;
+        /// StatManifestTag returns the image manifest that the tag of the image is resolved to.
+        /// The image manifest is announced by the peer that resolved the tag from the registry,
+        /// the scheduler does not access the registry.
+        async fn stat_manifest_tag(
+            &self,
+            request: tonic::Request<super::StatManifestTagRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::StatManifestTagResponse>,
+            tonic::Status,
+        >;
+        /// AnnounceManifestTag announces the image manifest that the tag of the image is resolved to,
+        /// the scheduler keeps it until the ttl of the cache in the scheduler expires.
+        async fn announce_manifest_tag(
+            &self,
+            request: tonic::Request<super::AnnounceManifestTagRequest>,
+        ) -> std::result::Result<tonic::Response<()>, tonic::Status>;
     }
     /// Scheduler RPC Service.
     #[derive(Debug)]
@@ -3070,6 +3284,51 @@ pub mod scheduler_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = DeleteTaskSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/scheduler.v2.Scheduler/ListPeers" => {
+                    #[allow(non_camel_case_types)]
+                    struct ListPeersSvc<T: Scheduler>(pub Arc<T>);
+                    impl<
+                        T: Scheduler,
+                    > tonic::server::UnaryService<super::ListPeersRequest>
+                    for ListPeersSvc<T> {
+                        type Response = super::ListPeersResponse;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::ListPeersRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as Scheduler>::list_peers(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = ListPeersSvc(inner);
                         let codec = tonic_prost::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(
@@ -4420,6 +4679,97 @@ pub mod scheduler_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = StatFileSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/scheduler.v2.Scheduler/StatManifestTag" => {
+                    #[allow(non_camel_case_types)]
+                    struct StatManifestTagSvc<T: Scheduler>(pub Arc<T>);
+                    impl<
+                        T: Scheduler,
+                    > tonic::server::UnaryService<super::StatManifestTagRequest>
+                    for StatManifestTagSvc<T> {
+                        type Response = super::StatManifestTagResponse;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::StatManifestTagRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as Scheduler>::stat_manifest_tag(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = StatManifestTagSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/scheduler.v2.Scheduler/AnnounceManifestTag" => {
+                    #[allow(non_camel_case_types)]
+                    struct AnnounceManifestTagSvc<T: Scheduler>(pub Arc<T>);
+                    impl<
+                        T: Scheduler,
+                    > tonic::server::UnaryService<super::AnnounceManifestTagRequest>
+                    for AnnounceManifestTagSvc<T> {
+                        type Response = ();
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::AnnounceManifestTagRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as Scheduler>::announce_manifest_tag(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = AnnounceManifestTagSvc(inner);
                         let codec = tonic_prost::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(
