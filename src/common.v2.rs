@@ -784,6 +784,15 @@ pub struct Download {
     /// OpenCSG protocol information.
     #[prost(message, optional, tag = "34")]
     pub open_csg: ::core::option::Option<OpenCsg>,
+    /// Scheduling policy represents how the download interacts with the scheduler,
+    /// default is AUTO.
+    #[prost(enumeration = "SchedulingPolicy", tag = "35")]
+    pub scheduling_policy: i32,
+    /// Image is the OCI image that the task belongs to, such as the manifest, config or layer
+    /// of the image. The peer records the task as referenced by the image, so deleting the
+    /// image keeps the tasks still referenced by other images.
+    #[prost(message, optional, tag = "36")]
+    pub image: ::core::option::Option<Image>,
 }
 /// Object Storage related information.
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -869,6 +878,20 @@ pub struct OpenCsg {
     /// Base URL of OpenCSG Hub. If not specified, it defaults to <https://hub.opencsg.com/csg/.>
     #[prost(string, optional, tag = "3")]
     pub base_url: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// Image represents an OCI image, which is identified by the reference and the
+/// platform.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Image {
+    /// Reference is the reference of the image, for example docker.io/library/nginx:latest
+    /// or docker.io/library/nginx@sha256:xxx.
+    #[prost(string, tag = "1")]
+    pub reference: ::prost::alloc::string::String,
+    /// Platform of the image in the format of os/arch, for example linux/amd64. If it is
+    /// not specified, the task belongs to all the platforms of the image.
+    #[prost(string, optional, tag = "2")]
+    pub platform: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// Range represents download range.
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -1095,6 +1118,40 @@ impl Priority {
             "LEVEL4" => Some(Self::Level4),
             "LEVEL5" => Some(Self::Level5),
             "LEVEL6" => Some(Self::Level6),
+            _ => None,
+        }
+    }
+}
+/// SchedulingPolicy represents how the download interacts with the scheduler.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SchedulingPolicy {
+    /// AUTO downloads through the scheduler unless the content length or the range
+    /// length is less than or equal to 16MiB, in which case it downloads from the
+    /// source directly, skipping the scheduler.
+    Auto = 0,
+    /// ALWAYS downloads through the scheduler even for small files, so that the peer
+    /// announces the task to the scheduler and other peers can discover it as a
+    /// parent.
+    Always = 1,
+}
+impl SchedulingPolicy {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Auto => "AUTO",
+            Self::Always => "ALWAYS",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "AUTO" => Some(Self::Auto),
+            "ALWAYS" => Some(Self::Always),
             _ => None,
         }
     }

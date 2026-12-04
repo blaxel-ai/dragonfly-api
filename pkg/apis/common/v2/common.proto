@@ -119,6 +119,19 @@ enum Priority {
   LEVEL6 = 6;
 }
 
+// SchedulingPolicy represents how the download interacts with the scheduler.
+enum SchedulingPolicy {
+  // AUTO downloads through the scheduler unless the content length is smaller
+  // than the minimum piece length, in which case it downloads from the source
+  // directly, skipping the scheduler.
+  AUTO = 0;
+
+  // ALWAYS downloads through the scheduler even if the content length is smaller
+  // than the minimum piece length, so that the peer announces the task to the
+  // scheduler and other peers can discover it as a parent.
+  ALWAYS = 1;
+}
+
 // Peer metadata.
 message Peer {
   // Peer id.
@@ -727,6 +740,13 @@ message Download {
   bool metadata_only = 33;
   // OpenCSG protocol information.
   optional OpenCSG open_csg = 34;
+  // Scheduling policy represents how the download interacts with the scheduler,
+  // default is AUTO.
+  SchedulingPolicy scheduling_policy = 35 [(validate.rules).enum.defined_only = true];
+  // Image is the OCI image that the task belongs to, such as the manifest, config or layer
+  // of the image. The peer records the task as referenced by the image, so deleting the
+  // image keeps the tasks still referenced by other images.
+  optional Image image = 36;
 
   reserved 21;
   reserved "load_to_cache";
@@ -834,6 +854,20 @@ message OpenCSG {
   // Base URL of OpenCSG Hub. If not specified, it defaults to https://hub.opencsg.com/csg/.
   optional string base_url = 3 [(validate.rules).string = {
     uri: true
+    ignore_empty: true
+  }];
+}
+
+// Image represents an OCI image, which is identified by the reference and the
+// platform.
+message Image {
+  // Reference is the reference of the image, for example docker.io/library/nginx:latest
+  // or docker.io/library/nginx@sha256:xxx.
+  string reference = 1 [(validate.rules).string.min_len = 1];
+  // Platform of the image in the format of os/arch, for example linux/amd64. If it is
+  // not specified, the task belongs to all the platforms of the image.
+  optional string platform = 2 [(validate.rules).string = {
+    pattern: "^[a-z0-9]+/[a-z0-9]+$"
     ignore_empty: true
   }];
 }

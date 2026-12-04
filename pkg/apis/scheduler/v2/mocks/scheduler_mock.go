@@ -85,6 +85,26 @@ func (mr *MockSchedulerClientMockRecorder) AnnounceHost(ctx, in any, opts ...any
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AnnounceHost", reflect.TypeOf((*MockSchedulerClient)(nil).AnnounceHost), varargs...)
 }
 
+// AnnounceManifestTag mocks base method.
+func (m *MockSchedulerClient) AnnounceManifestTag(ctx context.Context, in *scheduler.AnnounceManifestTagRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "AnnounceManifestTag", varargs...)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AnnounceManifestTag indicates an expected call of AnnounceManifestTag.
+func (mr *MockSchedulerClientMockRecorder) AnnounceManifestTag(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AnnounceManifestTag", reflect.TypeOf((*MockSchedulerClient)(nil).AnnounceManifestTag), varargs...)
+}
+
 // AnnouncePeer mocks base method.
 func (m *MockSchedulerClient) AnnouncePeer(ctx context.Context, opts ...grpc.CallOption) (scheduler.Scheduler_AnnouncePeerClient, error) {
 	m.ctrl.T.Helper()
@@ -345,6 +365,26 @@ func (mr *MockSchedulerClientMockRecorder) ListHosts(ctx, in any, opts ...any) *
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListHosts", reflect.TypeOf((*MockSchedulerClient)(nil).ListHosts), varargs...)
 }
 
+// ListPeers mocks base method.
+func (m *MockSchedulerClient) ListPeers(ctx context.Context, in *scheduler.ListPeersRequest, opts ...grpc.CallOption) (*scheduler.ListPeersResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ListPeers", varargs...)
+	ret0, _ := ret[0].(*scheduler.ListPeersResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListPeers indicates an expected call of ListPeers.
+func (mr *MockSchedulerClientMockRecorder) ListPeers(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPeers", reflect.TypeOf((*MockSchedulerClient)(nil).ListPeers), varargs...)
+}
+
 // PreheatFile mocks base method.
 func (m *MockSchedulerClient) PreheatFile(ctx context.Context, in *scheduler.PreheatFileRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	m.ctrl.T.Helper()
@@ -463,6 +503,26 @@ func (mr *MockSchedulerClientMockRecorder) StatImage(ctx, in any, opts ...any) *
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{ctx, in}, opts...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StatImage", reflect.TypeOf((*MockSchedulerClient)(nil).StatImage), varargs...)
+}
+
+// StatManifestTag mocks base method.
+func (m *MockSchedulerClient) StatManifestTag(ctx context.Context, in *scheduler.StatManifestTagRequest, opts ...grpc.CallOption) (*scheduler.StatManifestTagResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "StatManifestTag", varargs...)
+	ret0, _ := ret[0].(*scheduler.StatManifestTagResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// StatManifestTag indicates an expected call of StatManifestTag.
+func (mr *MockSchedulerClientMockRecorder) StatManifestTag(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StatManifestTag", reflect.TypeOf((*MockSchedulerClient)(nil).StatManifestTag), varargs...)
 }
 
 // StatPeer mocks base method.
@@ -1310,6 +1370,21 @@ func (mr *MockSchedulerServerMockRecorder) AnnounceHost(arg0, arg1 any) *gomock.
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AnnounceHost", reflect.TypeOf((*MockSchedulerServer)(nil).AnnounceHost), arg0, arg1)
 }
 
+// AnnounceManifestTag mocks base method.
+func (m *MockSchedulerServer) AnnounceManifestTag(arg0 context.Context, arg1 *scheduler.AnnounceManifestTagRequest) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AnnounceManifestTag", arg0, arg1)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AnnounceManifestTag indicates an expected call of AnnounceManifestTag.
+func (mr *MockSchedulerServerMockRecorder) AnnounceManifestTag(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AnnounceManifestTag", reflect.TypeOf((*MockSchedulerServer)(nil).AnnounceManifestTag), arg0, arg1)
+}
+
 // AnnouncePeer mocks base method.
 func (m *MockSchedulerServer) AnnouncePeer(arg0 scheduler.Scheduler_AnnouncePeerServer) error {
 	m.ctrl.T.Helper()
@@ -1502,6 +1577,21 @@ func (mr *MockSchedulerServerMockRecorder) ListHosts(arg0, arg1 any) *gomock.Cal
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListHosts", reflect.TypeOf((*MockSchedulerServer)(nil).ListHosts), arg0, arg1)
 }
 
+// ListPeers mocks base method.
+func (m *MockSchedulerServer) ListPeers(arg0 context.Context, arg1 *scheduler.ListPeersRequest) (*scheduler.ListPeersResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListPeers", arg0, arg1)
+	ret0, _ := ret[0].(*scheduler.ListPeersResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListPeers indicates an expected call of ListPeers.
+func (mr *MockSchedulerServerMockRecorder) ListPeers(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPeers", reflect.TypeOf((*MockSchedulerServer)(nil).ListPeers), arg0, arg1)
+}
+
 // PreheatFile mocks base method.
 func (m *MockSchedulerServer) PreheatFile(arg0 context.Context, arg1 *scheduler.PreheatFileRequest) (*emptypb.Empty, error) {
 	m.ctrl.T.Helper()
@@ -1590,6 +1680,21 @@ func (m *MockSchedulerServer) StatImage(arg0 context.Context, arg1 *scheduler.St
 func (mr *MockSchedulerServerMockRecorder) StatImage(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StatImage", reflect.TypeOf((*MockSchedulerServer)(nil).StatImage), arg0, arg1)
+}
+
+// StatManifestTag mocks base method.
+func (m *MockSchedulerServer) StatManifestTag(arg0 context.Context, arg1 *scheduler.StatManifestTagRequest) (*scheduler.StatManifestTagResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "StatManifestTag", arg0, arg1)
+	ret0, _ := ret[0].(*scheduler.StatManifestTagResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// StatManifestTag indicates an expected call of StatManifestTag.
+func (mr *MockSchedulerServerMockRecorder) StatManifestTag(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StatManifestTag", reflect.TypeOf((*MockSchedulerServer)(nil).StatManifestTag), arg0, arg1)
 }
 
 // StatPeer mocks base method.

@@ -200,6 +200,29 @@ message DeleteTaskRequest {
   string task_id = 2;
 }
 
+// ListPeersRequest represents request of ListPeers.
+message ListPeersRequest {
+  // Task id to filter peers.
+  optional string task_id = 1;
+  // Page size is the maximum number of peers to return. The scheduler may
+  // return fewer peers than this value. If unspecified, all the peers are
+  // returned.
+  optional int32 page_size = 2;
+  // Page token is the next page token received from a previous ListPeers
+  // call, provide it to retrieve the subsequent page. When paginating, all
+  // other parameters must match the call that provided the page token.
+  optional string page_token = 3;
+}
+
+// ListPeersResponse represents response of ListPeers.
+message ListPeersResponse {
+  // Peers info.
+  repeated common.v2.Peer peers = 1;
+  // Next page token is sent as the page token to retrieve the next page. If it
+  // is not set, there are no subsequent pages.
+  optional string next_page_token = 2;
+}
+
 // AnnounceHostRequest represents request of AnnounceHost.
 message AnnounceHostRequest {
   // Host information.
@@ -212,12 +235,23 @@ message AnnounceHostRequest {
 message ListHostsRequest {
   // Type to filter hosts.
   optional uint32 type = 1;
+  // Page size is the maximum number of hosts to return. The scheduler may
+  // return fewer hosts than this value. If unspecified, all the hosts are
+  // returned.
+  optional int32 page_size = 2;
+  // Page token is the next page token received from a previous ListHosts
+  // call, provide it to retrieve the subsequent page. When paginating, all
+  // other parameters must match the call that provided the page token.
+  optional string page_token = 3;
 }
 
 // ListHostsResponse represents response of ListHosts.
 message ListHostsResponse {
   // Hosts info.
   repeated common.v2.Host hosts = 1;
+  // Next page token is sent as the page token to retrieve the next page. If it
+  // is not set, there are no subsequent pages.
+  optional string next_page_token = 2;
 }
 
 // DeleteHostRequest represents request of DeleteHost.
@@ -797,7 +831,8 @@ message PreheatImageRequest {
   optional string username = 7;
   // Password is the password for authentication.
   optional string password = 8;
-  // Platform is the platform for preheating, such as linux/amd64, linux/arm64, etc.
+  // Platform is the platform for preheating, such as linux/amd64, linux/arm64, etc. If it is
+  // not specified, all the platforms of the image are preheated.
   optional string platform = 9;
   // Scope is the scope for preheating, it can be one of the following values:
   // - single_seed_peer: preheat from a single seed peer.
@@ -835,6 +870,12 @@ message PreheatImageRequest {
   repeated bytes certificate_chain = 18;
   // insecure_skip_verify indicates whether to skip TLS verification.
   bool insecure_skip_verify = 19;
+  // enable_task_id_based_blob_digest indicates whether to use the blob digest for task ID calculation
+  // when the layer url is an OCI blob url (e.g., /v2/<name>/blobs/sha256:<digest>). When enabled,
+  // the task ID is derived from the blob digest rather than the full URL, so the same blob from
+  // different registries shares one task ID. This enables deduplication across registries and
+  // eliminates redundant downloads and storage.
+  bool enable_task_id_based_blob_digest = 20;
 }
 
 // StatImageRequest represents request of StatImage.
@@ -862,7 +903,8 @@ message StatImageRequest {
   optional string username = 7;
   // Password is the password for authentication.
   optional string password = 8;
-  // Platform is the platform for preheating, such as linux/amd64, linux/arm64, etc.
+  // Platform is the platform for stating, such as linux/amd64, linux/arm64, etc. If it is
+  // not specified, all the platforms of the image are stated.
   optional string platform = 9;
   // ConcurrentLayerCount specifies the maximum number of layers to get concurrently.
   // For example, if stat 100 layers with ConcurrentLayerCount set to 10, up to 10 layers are processed simultaneously.
@@ -879,6 +921,16 @@ message StatImageRequest {
   repeated bytes certificate_chain = 13;
   // insecure_skip_verify indicates whether to skip TLS verification.
   bool insecure_skip_verify = 14;
+  // Scope is the scope for stating image, it can be one of the following values:
+  // - all_seed_peers: stat image from all seed peers.
+  // - all_peers: stat image from all available peers.
+  // If not specified, stat image from all available peers.
+  string scope = 15;
+  // enable_task_id_based_blob_digest indicates whether to use the blob digest for task ID calculation
+  // when the layer url is an OCI blob url (e.g., /v2/<name>/blobs/sha256:<digest>). It should be
+  // consistent with the value used when the image was preheated, otherwise the tasks can not be
+  // found on the peers.
+  bool enable_task_id_based_blob_digest = 16;
 }
 
 // StatImageResponse represents response of StatImage.
@@ -1039,6 +1091,38 @@ message File {
   optional bool is_finished = 2;
 }
 
+// StatManifestTagRequest represents request of StatManifestTag.
+message StatManifestTagRequest {
+  // Host id.
+  string host_id = 1;
+  // Reference is the image reference with the tag, for example docker.io/library/nginx:latest.
+  string reference = 2;
+}
+
+// StatManifestTagResponse represents response of StatManifestTag.
+message StatManifestTagResponse {
+  // Digest is the digest of the image manifest that the tag is resolved to.
+  string digest = 1;
+  // Media type is the media type of the image manifest.
+  string media_type = 2;
+  // Content length is the size(bytes) of the image manifest.
+  uint64 content_length = 3;
+}
+
+// AnnounceManifestTagRequest represents request of AnnounceManifestTag.
+message AnnounceManifestTagRequest {
+  // Host id.
+  string host_id = 1;
+  // Reference is the image reference with the tag, for example docker.io/library/nginx:latest.
+  string reference = 2;
+  // Digest is the digest of the image manifest that the tag is resolved to.
+  string digest = 3;
+  // Media type is the media type of the image manifest.
+  string media_type = 4;
+  // Content length is the size(bytes) of the image manifest.
+  uint64 content_length = 5;
+}
+
 // Scheduler RPC Service.
 service Scheduler {
   // AnnouncePeer announces peer to scheduler.
@@ -1055,6 +1139,10 @@ service Scheduler {
 
   // DeleteTask releases task in scheduler.
   rpc DeleteTask(DeleteTaskRequest) returns (google.protobuf.Empty);
+
+  // ListPeers lists peers in scheduler. It only reads the scheduler, no peer is
+  // registered and no seed peer is triggered.
+  rpc ListPeers(ListPeersRequest) returns (ListPeersResponse);
 
   // AnnounceHost announces host to scheduler.
   rpc AnnounceHost(AnnounceHostRequest) returns (google.protobuf.Empty);
@@ -1165,4 +1253,13 @@ service Scheduler {
   // all peers to collect the file's download state across the network.
   // The response includes both file information and the status on each peer.
   rpc StatFile(StatFileRequest) returns (StatFileResponse);
+
+  // StatManifestTag returns the image manifest that the tag of the image is resolved to.
+  // The image manifest is announced by the peer that resolved the tag from the registry,
+  // the scheduler does not access the registry.
+  rpc StatManifestTag(StatManifestTagRequest) returns (StatManifestTagResponse);
+
+  // AnnounceManifestTag announces the image manifest that the tag of the image is resolved to,
+  // the scheduler keeps it until the ttl of the cache in the scheduler expires.
+  rpc AnnounceManifestTag(AnnounceManifestTagRequest) returns (google.protobuf.Empty);
 }

@@ -62,6 +62,11 @@ class SchedulerStub(object):
                 request_serializer=scheduler__pb2.DeleteTaskRequest.SerializeToString,
                 response_deserializer=google_dot_protobuf_dot_empty__pb2.Empty.FromString,
                 _registered_method=True)
+        self.ListPeers = channel.unary_unary(
+                '/scheduler.v2.Scheduler/ListPeers',
+                request_serializer=scheduler__pb2.ListPeersRequest.SerializeToString,
+                response_deserializer=scheduler__pb2.ListPeersResponse.FromString,
+                _registered_method=True)
         self.AnnounceHost = channel.unary_unary(
                 '/scheduler.v2.Scheduler/AnnounceHost',
                 request_serializer=scheduler__pb2.AnnounceHostRequest.SerializeToString,
@@ -202,6 +207,16 @@ class SchedulerStub(object):
                 request_serializer=scheduler__pb2.StatFileRequest.SerializeToString,
                 response_deserializer=scheduler__pb2.StatFileResponse.FromString,
                 _registered_method=True)
+        self.StatManifestTag = channel.unary_unary(
+                '/scheduler.v2.Scheduler/StatManifestTag',
+                request_serializer=scheduler__pb2.StatManifestTagRequest.SerializeToString,
+                response_deserializer=scheduler__pb2.StatManifestTagResponse.FromString,
+                _registered_method=True)
+        self.AnnounceManifestTag = channel.unary_unary(
+                '/scheduler.v2.Scheduler/AnnounceManifestTag',
+                request_serializer=scheduler__pb2.AnnounceManifestTagRequest.SerializeToString,
+                response_deserializer=google_dot_protobuf_dot_empty__pb2.Empty.FromString,
+                _registered_method=True)
 
 
 class SchedulerServicer(object):
@@ -238,6 +253,14 @@ class SchedulerServicer(object):
 
     def DeleteTask(self, request, context):
         """DeleteTask releases task in scheduler.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ListPeers(self, request, context):
+        """ListPeers lists peers in scheduler. It only reads the scheduler, no peer is
+        registered and no seed peer is triggered.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -465,6 +488,23 @@ class SchedulerServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def StatManifestTag(self, request, context):
+        """StatManifestTag returns the image manifest that the tag of the image is resolved to.
+        The image manifest is announced by the peer that resolved the tag from the registry,
+        the scheduler does not access the registry.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def AnnounceManifestTag(self, request, context):
+        """AnnounceManifestTag announces the image manifest that the tag of the image is resolved to,
+        the scheduler keeps it until the ttl of the cache in the scheduler expires.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_SchedulerServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -492,6 +532,11 @@ def add_SchedulerServicer_to_server(servicer, server):
                     servicer.DeleteTask,
                     request_deserializer=scheduler__pb2.DeleteTaskRequest.FromString,
                     response_serializer=google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+            ),
+            'ListPeers': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListPeers,
+                    request_deserializer=scheduler__pb2.ListPeersRequest.FromString,
+                    response_serializer=scheduler__pb2.ListPeersResponse.SerializeToString,
             ),
             'AnnounceHost': grpc.unary_unary_rpc_method_handler(
                     servicer.AnnounceHost,
@@ -633,6 +678,16 @@ def add_SchedulerServicer_to_server(servicer, server):
                     request_deserializer=scheduler__pb2.StatFileRequest.FromString,
                     response_serializer=scheduler__pb2.StatFileResponse.SerializeToString,
             ),
+            'StatManifestTag': grpc.unary_unary_rpc_method_handler(
+                    servicer.StatManifestTag,
+                    request_deserializer=scheduler__pb2.StatManifestTagRequest.FromString,
+                    response_serializer=scheduler__pb2.StatManifestTagResponse.SerializeToString,
+            ),
+            'AnnounceManifestTag': grpc.unary_unary_rpc_method_handler(
+                    servicer.AnnounceManifestTag,
+                    request_deserializer=scheduler__pb2.AnnounceManifestTagRequest.FromString,
+                    response_serializer=google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+            ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
             'scheduler.v2.Scheduler', rpc_method_handlers)
@@ -770,6 +825,33 @@ class Scheduler(object):
             '/scheduler.v2.Scheduler/DeleteTask',
             scheduler__pb2.DeleteTaskRequest.SerializeToString,
             google_dot_protobuf_dot_empty__pb2.Empty.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListPeers(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/scheduler.v2.Scheduler/ListPeers',
+            scheduler__pb2.ListPeersRequest.SerializeToString,
+            scheduler__pb2.ListPeersResponse.FromString,
             options,
             channel_credentials,
             insecure,
@@ -1526,6 +1608,60 @@ class Scheduler(object):
             '/scheduler.v2.Scheduler/StatFile',
             scheduler__pb2.StatFileRequest.SerializeToString,
             scheduler__pb2.StatFileResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def StatManifestTag(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/scheduler.v2.Scheduler/StatManifestTag',
+            scheduler__pb2.StatManifestTagRequest.SerializeToString,
+            scheduler__pb2.StatManifestTagResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def AnnounceManifestTag(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/scheduler.v2.Scheduler/AnnounceManifestTag',
+            scheduler__pb2.AnnounceManifestTagRequest.SerializeToString,
+            google_dot_protobuf_dot_empty__pb2.Empty.FromString,
             options,
             channel_credentials,
             insecure,

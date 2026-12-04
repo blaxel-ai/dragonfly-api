@@ -3562,6 +3562,284 @@ var _ interface {
 	ErrorName() string
 } = DeleteTaskRequestValidationError{}
 
+// Validate checks the field values on ListPeersRequest with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *ListPeersRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ListPeersRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ListPeersRequestMultiError, or nil if none found.
+func (m *ListPeersRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ListPeersRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if m.TaskId != nil {
+
+		if m.GetTaskId() != "" {
+
+			if utf8.RuneCountInString(m.GetTaskId()) < 1 {
+				err := ListPeersRequestValidationError{
+					field:  "TaskId",
+					reason: "value length must be at least 1 runes",
+				}
+				if !all {
+					return err
+				}
+				errors = append(errors, err)
+			}
+
+		}
+
+	}
+
+	if m.PageSize != nil {
+
+		if m.GetPageSize() < 0 {
+			err := ListPeersRequestValidationError{
+				field:  "PageSize",
+				reason: "value must be greater than or equal to 0",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+	}
+
+	if m.PageToken != nil {
+		// no validation rules for PageToken
+	}
+
+	if len(errors) > 0 {
+		return ListPeersRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// ListPeersRequestMultiError is an error wrapping multiple validation errors
+// returned by ListPeersRequest.ValidateAll() if the designated constraints
+// aren't met.
+type ListPeersRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ListPeersRequestMultiError) Error() string {
+	var msgs []string
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ListPeersRequestMultiError) AllErrors() []error { return m }
+
+// ListPeersRequestValidationError is the validation error returned by
+// ListPeersRequest.Validate if the designated constraints aren't met.
+type ListPeersRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ListPeersRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ListPeersRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ListPeersRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ListPeersRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ListPeersRequestValidationError) ErrorName() string { return "ListPeersRequestValidationError" }
+
+// Error satisfies the builtin error interface
+func (e ListPeersRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sListPeersRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ListPeersRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ListPeersRequestValidationError{}
+
+// Validate checks the field values on ListPeersResponse with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *ListPeersResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ListPeersResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ListPeersResponseMultiError, or nil if none found.
+func (m *ListPeersResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ListPeersResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetPeers() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ListPeersResponseValidationError{
+						field:  fmt.Sprintf("Peers[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ListPeersResponseValidationError{
+						field:  fmt.Sprintf("Peers[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return ListPeersResponseValidationError{
+					field:  fmt.Sprintf("Peers[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if m.NextPageToken != nil {
+		// no validation rules for NextPageToken
+	}
+
+	if len(errors) > 0 {
+		return ListPeersResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// ListPeersResponseMultiError is an error wrapping multiple validation errors
+// returned by ListPeersResponse.ValidateAll() if the designated constraints
+// aren't met.
+type ListPeersResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ListPeersResponseMultiError) Error() string {
+	var msgs []string
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ListPeersResponseMultiError) AllErrors() []error { return m }
+
+// ListPeersResponseValidationError is the validation error returned by
+// ListPeersResponse.Validate if the designated constraints aren't met.
+type ListPeersResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ListPeersResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ListPeersResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ListPeersResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ListPeersResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ListPeersResponseValidationError) ErrorName() string {
+	return "ListPeersResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ListPeersResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sListPeersResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ListPeersResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ListPeersResponseValidationError{}
+
 // Validate checks the field values on AnnounceHostRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
@@ -3763,6 +4041,25 @@ func (m *ListHostsRequest) validate(all bool) error {
 		// no validation rules for Type
 	}
 
+	if m.PageSize != nil {
+
+		if m.GetPageSize() < 0 {
+			err := ListHostsRequestValidationError{
+				field:  "PageSize",
+				reason: "value must be greater than or equal to 0",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+	}
+
+	if m.PageToken != nil {
+		// no validation rules for PageToken
+	}
+
 	if len(errors) > 0 {
 		return ListHostsRequestMultiError(errors)
 	}
@@ -3895,6 +4192,10 @@ func (m *ListHostsResponse) validate(all bool) error {
 			}
 		}
 
+	}
+
+	if m.NextPageToken != nil {
+		// no validation rules for NextPageToken
 	}
 
 	if len(errors) > 0 {
@@ -12913,6 +13214,8 @@ func (m *PreheatImageRequest) validate(all bool) error {
 
 	// no validation rules for InsecureSkipVerify
 
+	// no validation rules for EnableTaskIdBasedBlobDigest
+
 	if m.PieceLength != nil {
 
 		if m.GetPieceLength() != 0 {
@@ -13190,6 +13493,23 @@ func (m *StatImageRequest) validate(all bool) error {
 
 	// no validation rules for InsecureSkipVerify
 
+	if m.GetScope() != "" {
+
+		if !_StatImageRequest_Scope_Pattern.MatchString(m.GetScope()) {
+			err := StatImageRequestValidationError{
+				field:  "Scope",
+				reason: "value does not match regex pattern \"^(all_seed_peers|all_peers)$\"",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+	}
+
+	// no validation rules for EnableTaskIdBasedBlobDigest
+
 	if m.PieceLength != nil {
 
 		if m.GetPieceLength() != 0 {
@@ -13377,6 +13697,8 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = StatImageRequestValidationError{}
+
+var _StatImageRequest_Scope_Pattern = regexp.MustCompile("^(all_seed_peers|all_peers)$")
 
 // Validate checks the field values on StatImageResponse with the rules defined
 // in the proto definition for this message. If any rules are violated, the
@@ -14988,3 +15310,405 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = FileValidationError{}
+
+// Validate checks the field values on StatManifestTagRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *StatManifestTagRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on StatManifestTagRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// StatManifestTagRequestMultiError, or nil if none found.
+func (m *StatManifestTagRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *StatManifestTagRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if utf8.RuneCountInString(m.GetHostId()) < 1 {
+		err := StatManifestTagRequestValidationError{
+			field:  "HostId",
+			reason: "value length must be at least 1 runes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if utf8.RuneCountInString(m.GetReference()) < 1 {
+		err := StatManifestTagRequestValidationError{
+			field:  "Reference",
+			reason: "value length must be at least 1 runes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if len(errors) > 0 {
+		return StatManifestTagRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// StatManifestTagRequestMultiError is an error wrapping multiple validation
+// errors returned by StatManifestTagRequest.ValidateAll() if the designated
+// constraints aren't met.
+type StatManifestTagRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m StatManifestTagRequestMultiError) Error() string {
+	var msgs []string
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m StatManifestTagRequestMultiError) AllErrors() []error { return m }
+
+// StatManifestTagRequestValidationError is the validation error returned by
+// StatManifestTagRequest.Validate if the designated constraints aren't met.
+type StatManifestTagRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e StatManifestTagRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e StatManifestTagRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e StatManifestTagRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e StatManifestTagRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e StatManifestTagRequestValidationError) ErrorName() string {
+	return "StatManifestTagRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e StatManifestTagRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sStatManifestTagRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = StatManifestTagRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = StatManifestTagRequestValidationError{}
+
+// Validate checks the field values on StatManifestTagResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *StatManifestTagResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on StatManifestTagResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// StatManifestTagResponseMultiError, or nil if none found.
+func (m *StatManifestTagResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *StatManifestTagResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if !_StatManifestTagResponse_Digest_Pattern.MatchString(m.GetDigest()) {
+		err := StatManifestTagResponseValidationError{
+			field:  "Digest",
+			reason: "value does not match regex pattern \"^(sha256:[a-fA-F0-9]{64}|sha512:[a-fA-F0-9]{128})$\"",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if utf8.RuneCountInString(m.GetMediaType()) < 1 {
+		err := StatManifestTagResponseValidationError{
+			field:  "MediaType",
+			reason: "value length must be at least 1 runes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	// no validation rules for ContentLength
+
+	if len(errors) > 0 {
+		return StatManifestTagResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// StatManifestTagResponseMultiError is an error wrapping multiple validation
+// errors returned by StatManifestTagResponse.ValidateAll() if the designated
+// constraints aren't met.
+type StatManifestTagResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m StatManifestTagResponseMultiError) Error() string {
+	var msgs []string
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m StatManifestTagResponseMultiError) AllErrors() []error { return m }
+
+// StatManifestTagResponseValidationError is the validation error returned by
+// StatManifestTagResponse.Validate if the designated constraints aren't met.
+type StatManifestTagResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e StatManifestTagResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e StatManifestTagResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e StatManifestTagResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e StatManifestTagResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e StatManifestTagResponseValidationError) ErrorName() string {
+	return "StatManifestTagResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e StatManifestTagResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sStatManifestTagResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = StatManifestTagResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = StatManifestTagResponseValidationError{}
+
+var _StatManifestTagResponse_Digest_Pattern = regexp.MustCompile("^(sha256:[a-fA-F0-9]{64}|sha512:[a-fA-F0-9]{128})$")
+
+// Validate checks the field values on AnnounceManifestTagRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *AnnounceManifestTagRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on AnnounceManifestTagRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// AnnounceManifestTagRequestMultiError, or nil if none found.
+func (m *AnnounceManifestTagRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *AnnounceManifestTagRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if utf8.RuneCountInString(m.GetHostId()) < 1 {
+		err := AnnounceManifestTagRequestValidationError{
+			field:  "HostId",
+			reason: "value length must be at least 1 runes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if utf8.RuneCountInString(m.GetReference()) < 1 {
+		err := AnnounceManifestTagRequestValidationError{
+			field:  "Reference",
+			reason: "value length must be at least 1 runes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if !_AnnounceManifestTagRequest_Digest_Pattern.MatchString(m.GetDigest()) {
+		err := AnnounceManifestTagRequestValidationError{
+			field:  "Digest",
+			reason: "value does not match regex pattern \"^(sha256:[a-fA-F0-9]{64}|sha512:[a-fA-F0-9]{128})$\"",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if utf8.RuneCountInString(m.GetMediaType()) < 1 {
+		err := AnnounceManifestTagRequestValidationError{
+			field:  "MediaType",
+			reason: "value length must be at least 1 runes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	// no validation rules for ContentLength
+
+	if len(errors) > 0 {
+		return AnnounceManifestTagRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// AnnounceManifestTagRequestMultiError is an error wrapping multiple
+// validation errors returned by AnnounceManifestTagRequest.ValidateAll() if
+// the designated constraints aren't met.
+type AnnounceManifestTagRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m AnnounceManifestTagRequestMultiError) Error() string {
+	var msgs []string
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m AnnounceManifestTagRequestMultiError) AllErrors() []error { return m }
+
+// AnnounceManifestTagRequestValidationError is the validation error returned
+// by AnnounceManifestTagRequest.Validate if the designated constraints aren't met.
+type AnnounceManifestTagRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e AnnounceManifestTagRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e AnnounceManifestTagRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e AnnounceManifestTagRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e AnnounceManifestTagRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e AnnounceManifestTagRequestValidationError) ErrorName() string {
+	return "AnnounceManifestTagRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e AnnounceManifestTagRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sAnnounceManifestTagRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = AnnounceManifestTagRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = AnnounceManifestTagRequestValidationError{}
+
+var _AnnounceManifestTagRequest_Digest_Pattern = regexp.MustCompile("^(sha256:[a-fA-F0-9]{64}|sha512:[a-fA-F0-9]{128})$")
